@@ -57,9 +57,12 @@ public class CircularCloudLayouter : ICloudLayouter
             var dx = target.X - rectangle.X;
             var dy = target.Y - rectangle.Y;
 
+            var stepX = Math.Sign(dx);
+            var stepY = Math.Sign(dy);
+
             var moved = Math.Abs(dx) >= Math.Abs(dy)
-                ? TryStepX(ref rectangle, Math.Sign(dx)) | TryStepY(ref rectangle, Math.Sign(dy))
-                : TryStepY(ref rectangle, Math.Sign(dy)) | TryStepX(ref rectangle, Math.Sign(dx));
+                ? TryStep(ref rectangle, stepX, 0) | TryStep(ref rectangle, 0, stepY)
+                : TryStep(ref rectangle, 0, stepY) | TryStep(ref rectangle, stepX, 0);
 
             if (!moved)
             {
@@ -68,31 +71,14 @@ public class CircularCloudLayouter : ICloudLayouter
         }
     }
 
-    private bool TryStepX(ref Rectangle rectangle, int stepX)
+    private bool TryStep(ref Rectangle rectangle, int deltaX, int deltaY)
     {
-        if (stepX == 0)
+        if (deltaX == 0 && deltaY == 0)
         {
             return false;
         }
 
-        var shifted = new Rectangle(rectangle.X + stepX, rectangle.Y, rectangle.Width, rectangle.Height);
-        if (shifted.IntersectsWithAny(rectangles))
-        {
-            return false;
-        }
-
-        rectangle = shifted;
-        return true;
-    }
-
-    private bool TryStepY(ref Rectangle rectangle, int stepY)
-    {
-        if (stepY == 0)
-        {
-            return false;
-        }
-
-        var shifted = new Rectangle(rectangle.X, rectangle.Y + stepY, rectangle.Width, rectangle.Height);
+        var shifted = new Rectangle(rectangle.X + deltaX, rectangle.Y + deltaY, rectangle.Width, rectangle.Height);
         if (shifted.IntersectsWithAny(rectangles))
         {
             return false;

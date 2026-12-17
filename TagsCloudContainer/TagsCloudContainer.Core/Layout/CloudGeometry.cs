@@ -34,14 +34,9 @@ public static class CloudGeometry
             return 0;
         }
 
-        var maxDistanceSquared = 0.0;
-        foreach (var rectangle in rectangles)
-        {
-            maxDistanceSquared = Math.Max(maxDistanceSquared, DistanceSquared(rectangle.Left, rectangle.Top, center));
-            maxDistanceSquared = Math.Max(maxDistanceSquared, DistanceSquared(rectangle.Right, rectangle.Top, center));
-            maxDistanceSquared = Math.Max(maxDistanceSquared, DistanceSquared(rectangle.Left, rectangle.Bottom, center));
-            maxDistanceSquared = Math.Max(maxDistanceSquared, DistanceSquared(rectangle.Right, rectangle.Bottom, center));
-        }
+        var maxDistanceSquared = rectangles
+            .SelectMany(GetCorners)
+            .Max(corner => DistanceSquared(corner, center));
 
         return Math.Sqrt(maxDistanceSquared);
     }
@@ -75,17 +70,20 @@ public static class CloudGeometry
                / Math.Max(boundingBox.Width, boundingBox.Height);
     }
 
-    public static double Distance(PointF a, PointF b)
+    public static double Distance(PointF a, PointF b) => Math.Sqrt(DistanceSquared(a, b));
+
+    private static double DistanceSquared(PointF a, PointF b)
     {
         double dx = a.X - b.X;
         double dy = a.Y - b.Y;
-        return Math.Sqrt(dx * dx + dy * dy);
+        return dx * dx + dy * dy;
     }
 
-    private static double DistanceSquared(int x, int y, Point center)
+    private static IEnumerable<PointF> GetCorners(Rectangle rectangle)
     {
-        double dx = x - center.X;
-        double dy = y - center.Y;
-        return dx * dx + dy * dy;
+        yield return new PointF(rectangle.Left, rectangle.Top);
+        yield return new PointF(rectangle.Right, rectangle.Top);
+        yield return new PointF(rectangle.Left, rectangle.Bottom);
+        yield return new PointF(rectangle.Right, rectangle.Bottom);
     }
 }

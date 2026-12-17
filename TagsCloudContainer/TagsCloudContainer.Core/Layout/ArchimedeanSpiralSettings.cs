@@ -2,7 +2,7 @@ using System.Drawing;
 
 namespace TagsCloudContainer.Core.Layout;
 
-public record ArchimedeanSpiralSettings
+public record ArchimedeanSpiralSettings : ISpiralSettings
 {
     public static ArchimedeanSpiralSettings Default { get; } = new();
 
