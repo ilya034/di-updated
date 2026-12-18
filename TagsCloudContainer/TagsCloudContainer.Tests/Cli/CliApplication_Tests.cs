@@ -1,8 +1,7 @@
+using System.Drawing;
 using Autofac;
 using FluentAssertions;
 using NUnit.Framework;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 using TagsCloudContainer.Cli;
 using TagsCloudContainer.Tests.TestHelpers;
 
@@ -36,11 +35,11 @@ public class CliApplication_Tests : TempDirectoryFixture
         var bytes = File.ReadAllBytes(outputPath);
         bytes.Take(ImageTestHelper.PngSignature.Length).Should().Equal(ImageTestHelper.PngSignature);
 
-        var expectedBackground = new Rgba32(0x10, 0x18, 0x20, 0xFF);
-        using var image = Image.Load<Rgba32>(outputPath);
+        var expectedBackground = Color.FromArgb(0xFF, 0x10, 0x18, 0x20);
+        using var image = new Bitmap(outputPath);
         image.Width.Should().Be(400);
         image.Height.Should().Be(260);
-        image[0, 0].Should().Be(expectedBackground);
+        image.GetPixel(0, 0).ToArgb().Should().Be(expectedBackground.ToArgb());
         ImageTestHelper.HasNonBackgroundPixels(image, expectedBackground).Should().BeTrue();
     }
 

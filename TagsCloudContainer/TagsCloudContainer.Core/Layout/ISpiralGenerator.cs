@@ -4,5 +4,7 @@ namespace TagsCloudContainer.Core.Layout;
 
 public interface ISpiralGenerator
 {
-    IEnumerable<Point> GetPoints(ArchimedeanSpiralSettings settings);
+    Point Center { get; }
+
+    IEnumerable<Point> GetPoints();
 }

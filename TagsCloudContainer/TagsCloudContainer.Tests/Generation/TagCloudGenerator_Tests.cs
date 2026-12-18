@@ -20,10 +20,10 @@ public class TagCloudGenerator_Tests : TempDirectoryFixture
     public void SetUp()
     {
         var fontProvider = new SystemFontProvider();
-        var circularAlgorithm = new CircularCloudLayoutAlgorithm(new ArchimedeanSpiralGenerator());
+        var circularAlgorithm = new CircularCloudLayoutAlgorithm(settings => new ArchimedeanSpiralGenerator(settings));
 
         generator = new TagCloudGenerator(
-            TestIndex.From<ICloudLayoutAlgorithm>((CloudSettings.DefaultAlgorithmName, circularAlgorithm)),
+            TestIndex.From<Type, ICloudLayoutAlgorithm>((typeof(CircularLayoutSettings), circularAlgorithm)),
             new LinearFontSizeCalculator(),
             new SystemDrawingTextMeasurer(fontProvider),
             TestIndex.From<IWordColorizer>((CloudSettings.DefaultColorizerName, new PaletteWordColorizer())),
@@ -96,11 +96,17 @@ public class TagCloudGenerator_Tests : TempDirectoryFixture
 
         var firstSettings = CloudSettings.Default with
         {
-            Spiral = new ArchimedeanSpiralSettings { Center = new Point(0, 0), SpiralStep = 0.5, AngleStep = 0.05 }
+            Layout = new CircularLayoutSettings
+            {
+                Spiral = new ArchimedeanSpiralSettings { Center = new Point(0, 0), SpiralStep = 0.5, AngleStep = 0.05 }
+            }
         };
         var secondSettings = CloudSettings.Default with
         {
-            Spiral = new ArchimedeanSpiralSettings { Center = new Point(200, -100), SpiralStep = 4.0, AngleStep = 0.4 }
+            Layout = new CircularLayoutSettings
+            {
+                Spiral = new ArchimedeanSpiralSettings { Center = new Point(200, -100), SpiralStep = 4.0, AngleStep = 0.4 }
+            }
         };
 
         var firstLayout = generator.BuildLayout(words, firstSettings);

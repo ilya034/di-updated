@@ -9,7 +9,7 @@ using TagsCloudContainer.Core.Rendering;
 namespace TagsCloudContainer.Core.Generation;
 
 public class TagCloudGenerator(
-    IIndex<string, ICloudLayoutAlgorithm> layoutAlgorithms,
+    IIndex<Type, ICloudLayoutAlgorithm> layoutAlgorithms,
     IFontSizeCalculator fontSizeCalculator,
     ITextMeasurer textMeasurer,
     IIndex<string, IWordColorizer> colorizers,
@@ -31,7 +31,9 @@ public class TagCloudGenerator(
         var maxFrequency = orderedWords[0].Frequency;
         var minFrequency = orderedWords[^1].Frequency;
 
-        var layouter = layoutAlgorithms.GetRequired(settings.AlgorithmName, "layout algorithm").CreateLayouter(settings);
+        var layouter = layoutAlgorithms
+            .GetRequired(settings.Layout.GetType(), "layout algorithm")
+            .CreateLayouter(settings.Layout);
         var colorizer = colorizers.GetRequired(settings.ColorizerName, "word colorizer");
 
         var items = new TagLayoutItem[orderedWords.Length];

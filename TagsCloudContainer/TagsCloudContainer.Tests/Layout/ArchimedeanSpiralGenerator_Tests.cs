@@ -8,8 +8,6 @@ namespace TagsCloudContainer.Tests.Layout;
 [TestFixture]
 public class ArchimedeanSpiralGenerator_Tests
 {
-    private readonly ArchimedeanSpiralGenerator spiral = new();
-
     private static readonly double[] InvalidPositiveSteps =
     [
         0,
@@ -20,7 +18,7 @@ public class ArchimedeanSpiralGenerator_Tests
     ];
 
     [TestCaseSource(nameof(InvalidPositiveSteps))]
-    public void GetPoints_InvalidSpiralStep_ThrowsArgumentOutOfRangeException(double invalidSpiralStep)
+    public void Constructor_InvalidSpiralStep_ThrowsArgumentOutOfRangeException(double invalidSpiralStep)
     {
         var settings = ArchimedeanSpiralSettings.Default with { SpiralStep = invalidSpiralStep };
 
@@ -28,16 +26,16 @@ public class ArchimedeanSpiralGenerator_Tests
     }
 
     [TestCaseSource(nameof(InvalidPositiveSteps))]
-    public void GetPoints_InvalidAngleStep_ThrowsArgumentOutOfRangeException(double invalidAngleStep)
+    public void Constructor_InvalidAngleStep_ThrowsArgumentOutOfRangeException(double invalidAngleStep)
     {
         var settings = ArchimedeanSpiralSettings.Default with { AngleStep = invalidAngleStep };
 
         AssertInvalidSettingsThrows(settings, invalidAngleStep);
     }
 
-    private void AssertInvalidSettingsThrows(ArchimedeanSpiralSettings settings, double invalidValue)
+    private static void AssertInvalidSettingsThrows(ArchimedeanSpiralSettings settings, double invalidValue)
     {
-        var act = () => spiral.GetPoints(settings);
+        var act = () => new ArchimedeanSpiralGenerator(settings);
 
         act.Should().Throw<ArgumentOutOfRangeException>()
             .Where(ex => Equals(ex.ActualValue, invalidValue)
@@ -49,16 +47,20 @@ public class ArchimedeanSpiralGenerator_Tests
     public void GetPoints_FirstPoint_ReturnsCenter(int centerX, int centerY)
     {
         var center = new Point(centerX, centerY);
+        var spiral = new ArchimedeanSpiralGenerator(new ArchimedeanSpiralSettings { Center = center });
 
-        var firstPoint = spiral.GetPoints(new ArchimedeanSpiralSettings { Center = center }).First();
+        var firstPoint = spiral.GetPoints().First();
 
+        spiral.Center.Should().Be(center);
         firstPoint.Should().Be(center);
     }
 
     [Test]
     public void GetPoints_ConsecutivePoints_DoesNotRepeat()
     {
-        var points = spiral.GetPoints(ArchimedeanSpiralSettings.Default).Take(200).ToList();
+        var spiral = new ArchimedeanSpiralGenerator(ArchimedeanSpiralSettings.Default);
+
+        var points = spiral.GetPoints().Take(200).ToList();
 
         for (var i = 1; i < points.Count; i++)
         {
@@ -70,8 +72,9 @@ public class ArchimedeanSpiralGenerator_Tests
     public void GetPoints_MultipleTurns_VisitsAllQuadrantsAroundCenter()
     {
         var center = new Point(50, -30);
+        var spiral = new ArchimedeanSpiralGenerator(new ArchimedeanSpiralSettings { Center = center });
 
-        var points = spiral.GetPoints(new ArchimedeanSpiralSettings { Center = center }).Take(500).ToList();
+        var points = spiral.GetPoints().Take(500).ToList();
 
         points.Should().Contain(p => p.X > center.X && p.Y > center.Y);
         points.Should().Contain(p => p.X < center.X && p.Y > center.Y);
@@ -84,8 +87,9 @@ public class ArchimedeanSpiralGenerator_Tests
     {
         var center = new Point(0, 0);
         var maxRoundingError = Math.Sqrt(2);
+        var spiral = new ArchimedeanSpiralGenerator(new ArchimedeanSpiralSettings { Center = center });
 
-        var points = spiral.GetPoints(new ArchimedeanSpiralSettings { Center = center }).Take(1000).ToList();
+        var points = spiral.GetPoints().Take(1000).ToList();
 
         var maxDistance = 0.0;
         foreach (var point in points)

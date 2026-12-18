@@ -1,7 +1,6 @@
 using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
-using TagsCloudContainer.Core.Domain;
 using TagsCloudContainer.Core.Layout;
 
 namespace TagsCloudContainer.Tests.Layout;
@@ -14,14 +13,14 @@ public class CircularCloudLayoutAlgorithm_Tests
     [SetUp]
     public void SetUp()
     {
-        algorithm = new CircularCloudLayoutAlgorithm(new ArchimedeanSpiralGenerator());
+        algorithm = new CircularCloudLayoutAlgorithm(settings => new ArchimedeanSpiralGenerator(settings));
     }
 
     [Test]
     public void CreateLayouter_CalledTwice_ReturnsFreshIndependentInstances()
     {
-        var first = algorithm.CreateLayouter(CloudSettings.Default);
-        var second = algorithm.CreateLayouter(CloudSettings.Default);
+        var first = algorithm.CreateLayouter(CircularLayoutSettings.Default);
+        var second = algorithm.CreateLayouter(CircularLayoutSettings.Default);
 
         first.PutNextRectangle(new Size(40, 20));
 
@@ -33,11 +32,11 @@ public class CircularCloudLayoutAlgorithm_Tests
     [Test]
     public void CreateLayouter_WithCustomSpiralSettings_AppliesSettingsToCreatedLayouter()
     {
-        var firstSettings = CloudSettings.Default with
+        var firstSettings = new CircularLayoutSettings
         {
             Spiral = new ArchimedeanSpiralSettings { Center = new Point(10, 20), SpiralStep = 0.5, AngleStep = 0.05 }
         };
-        var secondSettings = CloudSettings.Default with
+        var secondSettings = new CircularLayoutSettings
         {
             Spiral = new ArchimedeanSpiralSettings { Center = new Point(-30, 50), SpiralStep = 2.0, AngleStep = 0.2 }
         };

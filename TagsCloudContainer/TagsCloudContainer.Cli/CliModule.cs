@@ -9,6 +9,10 @@ public class CliModule : Module
     {
         builder.RegisterModule<CoreModule>();
 
+        builder.RegisterType<CircularLayoutSettingsProvider>()
+            .Keyed<ILayoutSettingsProvider>(CircularLayoutSettingsProvider.AlgorithmName)
+            .SingleInstance();
+
         builder.RegisterType<CloudGenerationRequestFactory>()
             .AsSelf()
             .SingleInstance();

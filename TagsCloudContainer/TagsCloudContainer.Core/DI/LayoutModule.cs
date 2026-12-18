@@ -1,6 +1,5 @@
 using Autofac;
 using TagsCloudContainer.Core.Analysis;
-using TagsCloudContainer.Core.Domain;
 using TagsCloudContainer.Core.Layout;
 
 namespace TagsCloudContainer.Core.DI;
@@ -11,10 +10,10 @@ public class LayoutModule : Module
     {
         builder.RegisterType<ArchimedeanSpiralGenerator>()
             .As<ISpiralGenerator>()
-            .SingleInstance();
+            .InstancePerDependency();
 
         builder.RegisterType<CircularCloudLayoutAlgorithm>()
-            .Keyed<ICloudLayoutAlgorithm>(CloudSettings.DefaultAlgorithmName)
+            .Keyed<ICloudLayoutAlgorithm>(typeof(CircularLayoutSettings))
             .SingleInstance();
 
         builder.RegisterType<LinearFontSizeCalculator>()

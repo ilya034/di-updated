@@ -7,13 +7,12 @@ public class CircularCloudLayouter : ICloudLayouter
     private readonly List<Rectangle> rectangles = [];
     private readonly IEnumerator<Point> spiralPoints;
 
-    public CircularCloudLayouter(ISpiralGenerator spiral, ArchimedeanSpiralSettings settings)
+    public CircularCloudLayouter(ISpiralGenerator spiral)
     {
         ArgumentNullException.ThrowIfNull(spiral);
-        ArgumentNullException.ThrowIfNull(settings);
 
-        Center = settings.Center;
-        spiralPoints = spiral.GetPoints(settings).GetEnumerator();
+        Center = spiral.Center;
+        spiralPoints = spiral.GetPoints().GetEnumerator();
     }
 
     public Point Center { get; }

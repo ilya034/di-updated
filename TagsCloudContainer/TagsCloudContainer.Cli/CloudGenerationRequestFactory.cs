@@ -1,10 +1,13 @@
+using Autofac.Features.Indexed;
 using TagsCloudContainer.Core.Coloring;
+using TagsCloudContainer.Core.Common;
 using TagsCloudContainer.Core.Domain;
-using TagsCloudContainer.Core.Layout;
 
 namespace TagsCloudContainer.Cli;
 
-public class CloudGenerationRequestFactory(IColorParser colorParser)
+public class CloudGenerationRequestFactory(
+    IColorParser colorParser,
+    IIndex<string, ILayoutSettingsProvider> layoutSettingsProviders)
 {
     public IReadOnlyList<CloudGenerationRequest> Create(CliOptions options)
     {
@@ -35,29 +38,21 @@ public class CloudGenerationRequestFactory(IColorParser colorParser)
 
         var algorithms = NonEmptyOrDefault(
             (options.Algorithms ?? []).Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name.Trim()),
-            CloudSettings.Default.AlgorithmName);
-        var spiralSteps = NonEmptyOrDefault(options.SpiralSteps ?? [], ArchimedeanSpiralSettings.Default.SpiralStep);
-        var angleSteps = NonEmptyOrDefault(options.AngleSteps ?? [], ArchimedeanSpiralSettings.Default.AngleStep);
+            CircularLayoutSettingsProvider.AlgorithmName);
         var colorizerName = string.IsNullOrWhiteSpace(options.ColorizerName)
             ? CloudSettings.Default.ColorizerName
             : options.ColorizerName.Trim();
 
-        var combinations = (
-            from algorithm in algorithms
-            from spiralStep in spiralSteps
-            from angleStep in angleSteps
-            select new CloudSettings
+        var combinations = algorithms
+            .SelectMany(name => layoutSettingsProviders.GetRequired(name, "layout algorithm").CreateSettings(options))
+            .Select(layoutSettings => new CloudSettings
             {
                 Image = imageSettings,
                 Font = fontSettings,
-                Spiral = new ArchimedeanSpiralSettings
-                {
-                    SpiralStep = spiralStep,
-                    AngleStep = angleStep
-                },
-                AlgorithmName = algorithm,
+                Layout = layoutSettings,
                 ColorizerName = colorizerName
-            }).ToArray();
+            })
+            .ToArray();
 
         if (combinations.Length == 1)
         {

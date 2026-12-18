@@ -39,8 +39,8 @@ public class CliOptions
     [Option("colors", Separator = ',', HelpText = "Word colors separated by comma (HEX or known color names).")]
     public IEnumerable<string> Colors { get; set; } = [];
 
-    [Option("algorithms", Separator = ',', Default = new[] { CloudSettings.DefaultAlgorithmName }, HelpText = "Layout algorithm names separated by comma.")]
-    public IEnumerable<string> Algorithms { get; set; } = [CloudSettings.DefaultAlgorithmName];
+    [Option("algorithms", Separator = ',', Default = new[] { CircularLayoutSettingsProvider.AlgorithmName }, HelpText = "Layout algorithm names separated by comma.")]
+    public IEnumerable<string> Algorithms { get; set; } = [CircularLayoutSettingsProvider.AlgorithmName];
 
     [Option("colorizer", Default = CloudSettings.DefaultColorizerName, HelpText = "Word colorizer name.")]
     public string ColorizerName { get; set; } = CloudSettings.DefaultColorizerName;
