@@ -11,7 +11,6 @@ namespace TagsCloudContainer.Tests.Cli;
 [TestFixture]
 public class CliApplication_Tests : TempDirectoryFixture
 {
-
     [Test]
     public void Run_WithValidArguments_GeneratesPngWithRequestedSizeAndColors()
     {
@@ -19,13 +18,7 @@ public class CliApplication_Tests : TempDirectoryFixture
         var outputPath = Path.Combine(TempDirectory, "cloud.png");
         File.WriteAllLines(inputPath, ["Облако", "облако", "облако", "Теги", "теги", "код", "и", "в", "на"]);
 
-        using var stdout = new StringWriter();
-        using var stderr = new StringWriter();
-        using var container = Program.CreateContainer();
-        var app = container.Resolve<CliApplication>();
-
-        var exitCode = app.Run(
-        [
+        var (exitCode, stdout, stderr) = RunCli(
             "-i", inputPath,
             "-o", outputPath,
             "--width", "400",
@@ -33,36 +26,22 @@ public class CliApplication_Tests : TempDirectoryFixture
             "--bg", "#101820",
             "--colors", "#FF4040,#40FF80",
             "--min-font", "16",
-            "--max-font", "48"
-        ], stdout, stderr);
+            "--max-font", "48");
 
         exitCode.Should().Be(0);
-        stderr.ToString().Should().BeEmpty();
-        stdout.ToString().Should().Contain(outputPath);
+        stderr.Should().BeEmpty();
+        stdout.Should().Contain(outputPath);
         File.Exists(outputPath).Should().BeTrue();
 
         var bytes = File.ReadAllBytes(outputPath);
-        bytes.Take(8).Should().Equal(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A);
+        bytes.Take(ImageTestHelper.PngSignature.Length).Should().Equal(ImageTestHelper.PngSignature);
 
+        var expectedBackground = new Rgba32(0x10, 0x18, 0x20, 0xFF);
         using var image = Image.Load<Rgba32>(outputPath);
         image.Width.Should().Be(400);
         image.Height.Should().Be(260);
-        image[0, 0].Should().Be(new Rgba32(0x10, 0x18, 0x20, 0xFF));
-
-        var hasDrawnPixels = false;
-        for (var y = 0; y < image.Height && !hasDrawnPixels; y++)
-        {
-            for (var x = 0; x < image.Width; x++)
-            {
-                if (image[x, y] != new Rgba32(0x10, 0x18, 0x20, 0xFF))
-                {
-                    hasDrawnPixels = true;
-                    break;
-                }
-            }
-        }
-
-        hasDrawnPixels.Should().BeTrue();
+        image[0, 0].Should().Be(expectedBackground);
+        ImageTestHelper.HasNonBackgroundPixels(image, expectedBackground).Should().BeTrue();
     }
 
     [Test]
@@ -77,42 +56,31 @@ public class CliApplication_Tests : TempDirectoryFixture
             "зависимости", "полиморфизм", "тесты", "спираль", "облако", "теги"
         ]);
 
-        using var stdout = new StringWriter();
-        using var stderr = new StringWriter();
-        using var container = Program.CreateContainer();
-        var app = container.Resolve<CliApplication>();
-
-        var exitCode = app.Run(
-        [
+        var (exitCode, _, _) = RunCli(
             "-i", inputPath,
             "-o", outputPath,
             "--width", "500",
             "--height", "350",
             "--spiral-steps", "0.5,4.0",
-            "--angle-steps", "0.05,0.4"
-        ], stdout, stderr);
+            "--angle-steps", "0.05,0.4");
 
         exitCode.Should().Be(0);
 
-        var firstPath = Path.Combine(TempDirectory, "cloud_1.png");
-        var fourthPath = Path.Combine(TempDirectory, "cloud_4.png");
-        File.Exists(firstPath).Should().BeTrue();
-        File.Exists(Path.Combine(TempDirectory, "cloud_2.png")).Should().BeTrue();
-        File.Exists(Path.Combine(TempDirectory, "cloud_3.png")).Should().BeTrue();
-        File.Exists(fourthPath).Should().BeTrue();
+        var outputPaths = Enumerable.Range(1, 4)
+            .Select(i => Path.Combine(TempDirectory, $"cloud_{i}.png"))
+            .ToArray();
+        foreach (var path in outputPaths)
+        {
+            File.Exists(path).Should().BeTrue();
+        }
 
-        File.ReadAllBytes(firstPath).Should().NotEqual(File.ReadAllBytes(fourthPath));
+        File.ReadAllBytes(outputPaths[0]).Should().NotEqual(File.ReadAllBytes(outputPaths[3]));
     }
 
     [Test]
     public void Run_WithMissingRequiredArguments_ReturnsNonZeroExitCode()
     {
-        using var stdout = new StringWriter();
-        using var stderr = new StringWriter();
-        using var container = Program.CreateContainer();
-        var app = container.Resolve<CliApplication>();
-
-        var exitCode = app.Run([], stdout, stderr);
+        var (exitCode, _, _) = RunCli();
 
         exitCode.Should().Be(1);
     }
@@ -123,27 +91,28 @@ public class CliApplication_Tests : TempDirectoryFixture
         var missingPath = Path.Combine(TempDirectory, "does_not_exist.txt");
         var outputPath = Path.Combine(TempDirectory, "cloud.png");
 
-        using var stdout = new StringWriter();
-        using var stderr = new StringWriter();
-        using var container = Program.CreateContainer();
-        var app = container.Resolve<CliApplication>();
-
-        var exitCode = app.Run(["-i", missingPath, "-o", outputPath], stdout, stderr);
+        var (exitCode, _, stderr) = RunCli("-i", missingPath, "-o", outputPath);
 
         exitCode.Should().Be(1);
-        stderr.ToString().Should().Contain("Error:");
+        stderr.Should().Contain("Error:");
     }
 
     [Test]
     public void Run_WithHelpFlag_ReturnsZeroExitCode()
+    {
+        var (exitCode, _, _) = RunCli("--help");
+
+        exitCode.Should().Be(0);
+    }
+
+    private static (int ExitCode, string StdOut, string StdErr) RunCli(params string[] args)
     {
         using var stdout = new StringWriter();
         using var stderr = new StringWriter();
         using var container = Program.CreateContainer();
         var app = container.Resolve<CliApplication>();
 
-        var exitCode = app.Run(["--help"], stdout, stderr);
-
-        exitCode.Should().Be(0);
+        var exitCode = app.Run(args, stdout, stderr);
+        return (exitCode, stdout.ToString(), stderr.ToString());
     }
 }

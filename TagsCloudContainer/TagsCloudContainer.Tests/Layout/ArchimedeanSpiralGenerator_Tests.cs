@@ -8,36 +8,38 @@ namespace TagsCloudContainer.Tests.Layout;
 [TestFixture]
 public class ArchimedeanSpiralGenerator_Tests
 {
-    [TestCase(0)]
-    [TestCase(-0.5)]
-    [TestCase(double.NaN)]
-    [TestCase(double.PositiveInfinity)]
-    [TestCase(double.NegativeInfinity)]
+    private static readonly double[] InvalidPositiveSteps =
+    [
+        0,
+        -0.5,
+        double.NaN,
+        double.PositiveInfinity,
+        double.NegativeInfinity
+    ];
+
+    [TestCaseSource(nameof(InvalidPositiveSteps))]
     public void Constructor_InvalidSpiralStep_ThrowsArgumentOutOfRangeException(double invalidSpiralStep)
     {
         var settings = ArchimedeanSpiralSettings.Default with { SpiralStep = invalidSpiralStep };
 
-        var act = () => new ArchimedeanSpiralGenerator(settings);
-
-        act.Should().Throw<ArgumentOutOfRangeException>()
-            .Where(ex => Equals(ex.ActualValue, invalidSpiralStep)
-                         && ex.Message.Contains(invalidSpiralStep.ToString()));
+        AssertInvalidSettingsThrows(settings, invalidSpiralStep);
     }
 
-    [TestCase(0)]
-    [TestCase(-0.05)]
-    [TestCase(double.NaN)]
-    [TestCase(double.PositiveInfinity)]
-    [TestCase(double.NegativeInfinity)]
+    [TestCaseSource(nameof(InvalidPositiveSteps))]
     public void Constructor_InvalidAngleStep_ThrowsArgumentOutOfRangeException(double invalidAngleStep)
     {
         var settings = ArchimedeanSpiralSettings.Default with { AngleStep = invalidAngleStep };
 
+        AssertInvalidSettingsThrows(settings, invalidAngleStep);
+    }
+
+    private static void AssertInvalidSettingsThrows(ArchimedeanSpiralSettings settings, double invalidValue)
+    {
         var act = () => new ArchimedeanSpiralGenerator(settings);
 
         act.Should().Throw<ArgumentOutOfRangeException>()
-            .Where(ex => Equals(ex.ActualValue, invalidAngleStep)
-                         && ex.Message.Contains(invalidAngleStep.ToString()));
+            .Where(ex => Equals(ex.ActualValue, invalidValue)
+                         && ex.Message.Contains(invalidValue.ToString()));
     }
 
     [TestCase(0, 0)]

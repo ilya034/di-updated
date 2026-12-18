@@ -4,6 +4,7 @@ using NUnit.Framework;
 using SixLabors.ImageSharp.PixelFormats;
 using TagsCloudContainer.Core.Domain;
 using TagsCloudContainer.Core.Rendering;
+using TagsCloudContainer.Tests.TestHelpers;
 
 namespace TagsCloudContainer.Tests.Rendering;
 
@@ -63,7 +64,7 @@ public class ImageSharpCloudRenderer_Tests
 
         image.Width.Should().Be(300);
         image.Height.Should().Be(150);
-        CountNonBackgroundPixels(image, new Rgba32(20, 20, 20, 255)).Should().BeGreaterThan(0);
+        ImageTestHelper.HasNonBackgroundPixels(image, new Rgba32(20, 20, 20, 255)).Should().BeTrue();
     }
 
     [Test]
@@ -89,23 +90,6 @@ public class ImageSharpCloudRenderer_Tests
 
         image.Width.Should().Be(240);
         image.Height.Should().Be(120);
-        CountNonBackgroundPixels(image, new Rgba32(10, 10, 10, 255)).Should().BeGreaterThan(0);
-    }
-
-    private static int CountNonBackgroundPixels(SixLabors.ImageSharp.Image<Rgba32> image, Rgba32 background)
-    {
-        var count = 0;
-        for (var y = 0; y < image.Height; y++)
-        {
-            for (var x = 0; x < image.Width; x++)
-            {
-                if (image[x, y] != background)
-                {
-                    count++;
-                }
-            }
-        }
-
-        return count;
+        ImageTestHelper.HasNonBackgroundPixels(image, new Rgba32(10, 10, 10, 255)).Should().BeTrue();
     }
 }

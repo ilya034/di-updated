@@ -3,14 +3,13 @@ using NUnit.Framework;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using TagsCloudContainer.Core.Rendering;
+using TagsCloudContainer.Tests.TestHelpers;
 
 namespace TagsCloudContainer.Tests.Rendering;
 
 [TestFixture]
 public class PngImageEncoder_Tests
 {
-    private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-
     [Test]
     public void Encode_ValidImage_WritesValidPngSignatureAndDecodesWithSameDimensions()
     {
@@ -21,8 +20,8 @@ public class PngImageEncoder_Tests
         encoder.Encode(image, stream);
         var bytes = stream.ToArray();
 
-        bytes.Length.Should().BeGreaterThan(PngSignature.Length);
-        bytes.Take(PngSignature.Length).Should().Equal(PngSignature);
+        bytes.Length.Should().BeGreaterThan(ImageTestHelper.PngSignature.Length);
+        bytes.Take(ImageTestHelper.PngSignature.Length).Should().Equal(ImageTestHelper.PngSignature);
 
         stream.Position = 0;
         using var decoded = Image.Load<Rgba32>(stream);

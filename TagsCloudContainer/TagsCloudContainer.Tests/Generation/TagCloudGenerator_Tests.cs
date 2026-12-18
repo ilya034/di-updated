@@ -70,13 +70,7 @@ public class TagCloudGenerator_Tests : TempDirectoryFixture
         items[1].Color.Should().Be(palette[1]);
         items[2].Color.Should().Be(palette[0]);
 
-        for (var i = 0; i < items.Count; i++)
-        {
-            for (var j = i + 1; j < items.Count; j++)
-            {
-                items[i].Bounds.IntersectsWith(items[j].Bounds).Should().BeFalse();
-            }
-        }
+        GeometryTestHelper.HasAnyIntersection(items.Select(i => i.Bounds).ToList()).Should().BeFalse();
     }
 
     [Test]

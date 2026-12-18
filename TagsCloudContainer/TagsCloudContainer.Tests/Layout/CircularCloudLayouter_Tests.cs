@@ -2,12 +2,15 @@ using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
 using TagsCloudContainer.Core.Layout;
+using TagsCloudContainer.Tests.TestHelpers;
 
 namespace TagsCloudContainer.Tests.Layout;
 
 [TestFixture]
 public class CircularCloudLayouter_Tests
 {
+    private const double MinCircularPackingDensity = 2.0 / Math.PI;
+
     private Point defaultCenter;
     private CircularCloudLayouter layouter = null!;
 
@@ -117,7 +120,7 @@ public class CircularCloudLayouter_Tests
 
         var rectangles = PutAll(layouter, sizes);
 
-        HasAnyIntersection(rectangles).Should().BeFalse();
+        GeometryTestHelper.HasAnyIntersection(rectangles).Should().BeFalse();
     }
 
     [Test]
@@ -127,31 +130,27 @@ public class CircularCloudLayouter_Tests
 
         var rectangles = PutAll(layouter, sizes);
 
-        HasAnyIntersection(rectangles).Should().BeFalse();
+        GeometryTestHelper.HasAnyIntersection(rectangles).Should().BeFalse();
     }
 
     [Test]
     public void PutNextRectangle_DescendingTagSizes_DoNotIntersect()
     {
-        var sizes = GenerateRandomSizes(150, 7)
-            .OrderByDescending(s => s.Width * s.Height)
-            .ToList();
+        var sizes = GenerateDescendingSizes(150, 7);
 
         var rectangles = PutAll(layouter, sizes);
 
-        HasAnyIntersection(rectangles).Should().BeFalse();
+        GeometryTestHelper.HasAnyIntersection(rectangles).Should().BeFalse();
     }
 
     [Test]
     public void PutNextRectangle_DescendingTagSizes_PacksDenselyIntoCircularShape()
     {
-        var sizes = GenerateRandomSizes(150, 7)
-            .OrderByDescending(s => s.Width * s.Height)
-            .ToList();
+        var sizes = GenerateDescendingSizes(150, 7);
 
         var rectangles = PutAll(layouter, sizes);
 
-        CloudGeometry.GetCirclePackingDensity(rectangles, defaultCenter).Should().BeGreaterThan(2.0 / Math.PI);
+        CloudGeometry.GetCirclePackingDensity(rectangles, defaultCenter).Should().BeGreaterThan(MinCircularPackingDensity);
     }
 
     [TestCase(0, 0)]
@@ -188,9 +187,8 @@ public class CircularCloudLayouter_Tests
 
         var rectangles = PutAll(layouter, sizes);
 
-        var maxPossibleRectangleInCircleDensity = 2.0 / Math.PI;
         var density = CloudGeometry.GetCirclePackingDensity(rectangles, defaultCenter);
-        density.Should().BeGreaterThan(maxPossibleRectangleInCircleDensity);
+        density.Should().BeGreaterThan(MinCircularPackingDensity);
     }
 
     private static CircularCloudLayouter CreateLayouter(Point center)
@@ -218,20 +216,11 @@ public class CircularCloudLayouter_Tests
         return sizes;
     }
 
-    private static bool HasAnyIntersection(IReadOnlyList<Rectangle> rectangles)
+    private static List<Size> GenerateDescendingSizes(int count, int seed)
     {
-        for (var i = 0; i < rectangles.Count; i++)
-        {
-            for (var j = i + 1; j < rectangles.Count; j++)
-            {
-                if (rectangles[i].IntersectsWith(rectangles[j]))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return GenerateRandomSizes(count, seed)
+            .OrderByDescending(s => s.Width * s.Height)
+            .ToList();
     }
 
     private static double GetGapBetween(Rectangle a, Rectangle b)
