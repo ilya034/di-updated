@@ -17,28 +17,17 @@ public class WordCounter_Tests
     }
 
     [Test]
-    public void Count_RepeatedWords_DeduplicatesAndOrdersByFrequencyDescendingThenAlphabetically()
+    public void Count_RepeatedWords_DeduplicatesAndCountsFrequencies()
     {
         var words = new[] { "beta", "alpha", "gamma", "alpha", "beta", "alpha" };
 
         var result = counter.Count(words);
 
-        result.Should().Equal(
+        result.Should().BeEquivalentTo(
+        [
             new WeightedWord("alpha", 3),
             new WeightedWord("beta", 2),
-            new WeightedWord("gamma", 1));
-    }
-
-    [Test]
-    public void Count_EqualFrequencies_OrdersAlphabeticallyForDeterminism()
-    {
-        var words = new[] { "zeta", "alpha", "mu" };
-
-        var result = counter.Count(words);
-
-        result.Should().Equal(
-            new WeightedWord("alpha", 1),
-            new WeightedWord("mu", 1),
-            new WeightedWord("zeta", 1));
+            new WeightedWord("gamma", 1)
+        ]);
     }
 }

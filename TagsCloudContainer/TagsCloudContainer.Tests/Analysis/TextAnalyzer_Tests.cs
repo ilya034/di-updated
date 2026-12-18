@@ -7,23 +7,20 @@ using TagsCloudContainer.Core.Preprocessing.Filters;
 using TagsCloudContainer.Core.Preprocessing.Transformers;
 using TagsCloudContainer.Core.Reading;
 using TagsCloudContainer.Core.Tokenization;
+using TagsCloudContainer.Tests.TestHelpers;
 
 namespace TagsCloudContainer.Tests.Analysis;
 
 [TestFixture]
-public class TextAnalyzer_Tests
+public class TextAnalyzer_Tests : TempDirectoryFixture
 {
-    private string tempDirectory = null!;
     private TextAnalyzer textAnalyzer = null!;
 
     [SetUp]
     public void SetUp()
     {
-        tempDirectory = Path.Combine(Path.GetTempPath(), $"TagsCloudAnalyzerTests_{Guid.NewGuid():N}");
-        Directory.CreateDirectory(tempDirectory);
-
         textAnalyzer = new TextAnalyzer(
-            new TextReaderProvider([new TxtTextReader()]),
+            TestIndex.From<ITextReader>((".txt", new TxtTextReader())),
             new LineTextTokenizer(),
             new WordPreprocessor(
                 [new LowerCaseWordTransformer()],
@@ -31,19 +28,10 @@ public class TextAnalyzer_Tests
             new WordCounter());
     }
 
-    [TearDown]
-    public void TearDown()
-    {
-        if (Directory.Exists(tempDirectory))
-        {
-            Directory.Delete(tempDirectory, recursive: true);
-        }
-    }
-
     [Test]
     public void AnalyzeFile_TxtWithMixedCaseBoringWordsAndDuplicates_ProducesNormalizedFrequencies()
     {
-        var filePath = Path.Combine(tempDirectory, "sample.txt");
+        var filePath = Path.Combine(TempDirectory, "sample.txt");
         File.WriteAllLines(filePath, [
             "Облако",
             "и",
@@ -59,9 +47,11 @@ public class TextAnalyzer_Tests
 
         var result = textAnalyzer.AnalyzeFile(filePath);
 
-        result.Should().Equal(
+        result.Should().BeEquivalentTo(
+        [
             new WeightedWord("облако", 3),
             new WeightedWord("тег", 2),
-            new WeightedWord("код", 1));
+            new WeightedWord("код", 1)
+        ]);
     }
 }

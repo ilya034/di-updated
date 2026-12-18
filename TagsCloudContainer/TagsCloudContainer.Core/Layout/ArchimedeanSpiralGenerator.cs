@@ -4,10 +4,8 @@ namespace TagsCloudContainer.Core.Layout;
 
 public class ArchimedeanSpiralGenerator : ISpiralGenerator
 {
-    public ArchimedeanSpiralGenerator(ISpiralSettings settings)
+    public ArchimedeanSpiralGenerator(ArchimedeanSpiralSettings settings)
     {
-        ArgumentNullException.ThrowIfNull(settings);
-
         if (!double.IsFinite(settings.SpiralStep) || settings.SpiralStep <= 0)
         {
             throw new ArgumentOutOfRangeException(

@@ -3,18 +3,12 @@ using TagsCloudContainer.Core.Preprocessing.Transformers;
 
 namespace TagsCloudContainer.Core.Preprocessing;
 
-public class WordPreprocessor : IWordPreprocessor
+public class WordPreprocessor(
+    IEnumerable<IWordTransformer> transformers,
+    IEnumerable<IWordFilter> filters) : IWordPreprocessor
 {
-    private readonly IReadOnlyList<IWordTransformer> transformers;
-    private readonly IReadOnlyList<IWordFilter> filters;
-
-    public WordPreprocessor(
-        IEnumerable<IWordTransformer> transformers,
-        IEnumerable<IWordFilter> filters)
-    {
-        this.transformers = transformers.ToArray();
-        this.filters = filters.ToArray();
-    }
+    private readonly IReadOnlyList<IWordTransformer> transformers = transformers.ToArray();
+    private readonly IReadOnlyList<IWordFilter> filters = filters.ToArray();
 
     public IEnumerable<string> Process(IEnumerable<string> words)
     {

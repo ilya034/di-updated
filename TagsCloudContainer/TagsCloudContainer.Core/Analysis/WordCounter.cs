@@ -9,8 +9,6 @@ public class WordCounter : IWordCounter
         return words
             .GroupBy(word => word, StringComparer.Ordinal)
             .Select(group => new WeightedWord(group.Key, group.Count()))
-            .OrderByDescending(word => word.Frequency)
-            .ThenBy(word => word.Value, StringComparer.Ordinal)
             .ToArray();
     }
 }
