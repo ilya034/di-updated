@@ -29,6 +29,19 @@ public class RenderingModule : Module
             .Keyed<IImageEncoder>(".png")
             .SingleInstance();
 
+        builder.RegisterType<JpegImageEncoder>()
+            .Keyed<IImageEncoder>(".jpg")
+            .Keyed<IImageEncoder>(".jpeg")
+            .SingleInstance();
+
+        builder.RegisterType<BmpImageEncoder>()
+            .Keyed<IImageEncoder>(".bmp")
+            .SingleInstance();
+
+        builder.RegisterType<WebpImageEncoder>()
+            .Keyed<IImageEncoder>(".webp")
+            .SingleInstance();
+
         builder.RegisterType<ImageSaver>()
             .As<IImageSaver>()
             .SingleInstance();

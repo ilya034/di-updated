@@ -12,6 +12,10 @@ public class ReadingModule : Module
             .Keyed<ITextReader>(".txt")
             .SingleInstance();
 
+        builder.RegisterType<DocxTextReader>()
+            .Keyed<ITextReader>(".docx")
+            .SingleInstance();
+
         builder.RegisterType<LineTextTokenizer>()
             .As<ITextTokenizer>()
             .SingleInstance();

@@ -6,10 +6,10 @@ namespace TagsCloudContainer.Cli;
 
 public class CliOptions
 {
-    [Option('i', "input", Required = true, HelpText = "Path to input text file (one word per line).")]
+    [Option('i', "input", Required = true, HelpText = "Path to input file (.txt or .docx, one word per line/paragraph).")]
     public string InputPath { get; set; } = string.Empty;
 
-    [Option('o', "output", Required = true, HelpText = "Path to output image file (e.g. cloud.png).")]
+    [Option('o', "output", Required = true, HelpText = "Path to output image file (.png, .jpg, .jpeg, .bmp, .webp).")]
     public string OutputPath { get; set; } = string.Empty;
 
     [Option("width", Default = ImageSettings.DefaultWidth, HelpText = "Image width in pixels.")]
