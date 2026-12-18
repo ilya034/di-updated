@@ -16,6 +16,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\TagsCloudContainer.Core\TagsCloudContainer.Core.csproj" />
+        <ProjectReference Include="..\TagsCloudContainer.Cli\TagsCloudContainer.Cli.csproj" />
     </ItemGroup>
 
 </Project>
