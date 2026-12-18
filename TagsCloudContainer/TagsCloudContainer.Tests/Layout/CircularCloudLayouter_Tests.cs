@@ -193,7 +193,7 @@ public class CircularCloudLayouter_Tests
 
     private static CircularCloudLayouter CreateLayouter(Point center)
     {
-        return new CircularCloudLayouter(new ArchimedeanSpiralGenerator(new ArchimedeanSpiralSettings { Center = center }));
+        return new CircularCloudLayouter(new ArchimedeanSpiralGenerator(), new ArchimedeanSpiralSettings { Center = center });
     }
 
     private static List<Rectangle> PutAll(ICloudLayouter targetLayouter, IEnumerable<Size> sizes)

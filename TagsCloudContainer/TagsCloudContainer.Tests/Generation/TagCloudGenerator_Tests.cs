@@ -23,8 +23,7 @@ public class TagCloudGenerator_Tests : TempDirectoryFixture
     public void SetUp()
     {
         var fontProvider = new SystemFontProvider();
-        var circularAlgorithm = new CircularCloudLayoutAlgorithm(
-            spiralSettings => new ArchimedeanSpiralGenerator(spiralSettings));
+        var circularAlgorithm = new CircularCloudLayoutAlgorithm(new ArchimedeanSpiralGenerator());
 
         generator = new TagCloudGenerator(
             TestIndex.From<ICloudLayoutAlgorithm>((CloudSettings.DefaultAlgorithmName, circularAlgorithm)),

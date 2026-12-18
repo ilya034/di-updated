@@ -14,8 +14,7 @@ public class CircularCloudLayoutAlgorithm_Tests
     [SetUp]
     public void SetUp()
     {
-        algorithm = new CircularCloudLayoutAlgorithm(
-            spiralSettings => new ArchimedeanSpiralGenerator(spiralSettings));
+        algorithm = new CircularCloudLayoutAlgorithm(new ArchimedeanSpiralGenerator());
     }
 
     [Test]

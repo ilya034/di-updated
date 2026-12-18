@@ -2,9 +2,8 @@ using TagsCloudContainer.Core.Domain;
 
 namespace TagsCloudContainer.Core.Layout;
 
-public class CircularCloudLayoutAlgorithm(
-    Func<ArchimedeanSpiralSettings, ISpiralGenerator> spiralFactory) : ICloudLayoutAlgorithm
+public class CircularCloudLayoutAlgorithm(ISpiralGenerator spiralGenerator) : ICloudLayoutAlgorithm
 {
     public ICloudLayouter CreateLayouter(CloudSettings settings) =>
-        new CircularCloudLayouter(spiralFactory(settings.Spiral));
+        new CircularCloudLayouter(spiralGenerator, settings.Spiral);
 }

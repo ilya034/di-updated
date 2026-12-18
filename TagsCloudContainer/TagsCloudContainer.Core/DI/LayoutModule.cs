@@ -11,7 +11,7 @@ public class LayoutModule : Module
     {
         builder.RegisterType<ArchimedeanSpiralGenerator>()
             .As<ISpiralGenerator>()
-            .InstancePerDependency();
+            .SingleInstance();
 
         builder.RegisterType<CircularCloudLayoutAlgorithm>()
             .Keyed<ICloudLayoutAlgorithm>(CloudSettings.DefaultAlgorithmName)

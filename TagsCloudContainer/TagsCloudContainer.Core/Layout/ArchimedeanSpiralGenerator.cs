@@ -4,8 +4,10 @@ namespace TagsCloudContainer.Core.Layout;
 
 public class ArchimedeanSpiralGenerator : ISpiralGenerator
 {
-    public ArchimedeanSpiralGenerator(ArchimedeanSpiralSettings settings)
+    public IEnumerable<Point> GetPoints(ArchimedeanSpiralSettings settings)
     {
+        ArgumentNullException.ThrowIfNull(settings);
+
         if (!double.IsFinite(settings.SpiralStep) || settings.SpiralStep <= 0)
         {
             throw new ArgumentOutOfRangeException(
@@ -22,27 +24,19 @@ public class ArchimedeanSpiralGenerator : ISpiralGenerator
                 "Angle step must be a positive finite number.");
         }
 
-        Center = settings.Center;
-        SpiralStep = settings.SpiralStep;
-        AngleStep = settings.AngleStep;
+        return GeneratePoints(settings.Center, settings.SpiralStep, settings.AngleStep);
     }
 
-    public double SpiralStep { get; }
-
-    public double AngleStep { get; }
-
-    public Point Center { get; }
-
-    public IEnumerable<Point> GetPoints()
+    private static IEnumerable<Point> GeneratePoints(Point center, double spiralStep, double angleStep)
     {
         Point? previousPoint = null;
         var angle = 0.0;
 
         while (true)
         {
-            var radius = SpiralStep * angle;
-            var x = Center.X + (int)Math.Round(radius * Math.Cos(angle));
-            var y = Center.Y + (int)Math.Round(radius * Math.Sin(angle));
+            var radius = spiralStep * angle;
+            var x = center.X + (int)Math.Round(radius * Math.Cos(angle));
+            var y = center.Y + (int)Math.Round(radius * Math.Sin(angle));
             var currentPoint = new Point(x, y);
 
             if (currentPoint != previousPoint)
@@ -51,7 +45,7 @@ public class ArchimedeanSpiralGenerator : ISpiralGenerator
                 previousPoint = currentPoint;
             }
 
-            angle += AngleStep;
+            angle += angleStep;
         }
     }
 }
