@@ -6,9 +6,9 @@ using TagsCloudContainer.Core.Rendering;
 namespace TagsCloudContainer.Tests.Rendering;
 
 [TestFixture]
-public class ImageSharpTextMeasurer_Tests
+public class SystemDrawingTextMeasurer_Tests
 {
-    private readonly ImageSharpTextMeasurer measurer = new(new SystemFontProvider());
+    private readonly SystemDrawingTextMeasurer measurer = new(new SystemFontProvider());
 
     [Test]
     public void Measure_NonEmptyWord_ReturnsPositiveDimensions()

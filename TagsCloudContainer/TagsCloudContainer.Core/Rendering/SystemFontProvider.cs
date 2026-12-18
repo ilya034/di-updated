@@ -1,4 +1,4 @@
-using SixLabors.Fonts;
+using System.Drawing;
 
 namespace TagsCloudContainer.Core.Rendering;
 
@@ -6,27 +6,37 @@ public class SystemFontProvider : IFontProvider
 {
     private static readonly string[] PreferredDefaultFamilies =
     [
+        "Segoe UI",
+        "Arial",
         "DejaVu Sans",
         "Liberation Sans",
-        "Bitstream Vera Sans",
-        "Cantarell",
-        "Adwaita Sans",
-        "Arial",
-        "Segoe UI"
+        "Calibri",
+        "Tahoma",
+        "Verdana"
     ];
 
-    private readonly IReadOnlyFontCollection fontCollection;
-    private readonly Lazy<FontFamily> defaultFamily;
+    private readonly Dictionary<string, string> availableFamilies;
+    private readonly Lazy<string> defaultFamily;
 
     public SystemFontProvider()
-        : this(SystemFonts.Collection)
+        : this(GetInstalledFontFamilyNames())
     {
     }
 
-    public SystemFontProvider(IReadOnlyFontCollection fontCollection)
+    internal SystemFontProvider(IEnumerable<string> fontFamilyNames)
     {
-        this.fontCollection = fontCollection;
-        defaultFamily = new Lazy<FontFamily>(ResolveDefaultFamily);
+        ArgumentNullException.ThrowIfNull(fontFamilyNames);
+
+        availableFamilies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in fontFamilyNames)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                availableFamilies.TryAdd(name, name);
+            }
+        }
+
+        defaultFamily = new Lazy<string>(ResolveDefaultFamily);
     }
 
     public Font GetFont(string? fontFamily, float fontSize)
@@ -36,39 +46,54 @@ public class SystemFontProvider : IFontProvider
             throw new ArgumentOutOfRangeException(nameof(fontSize), fontSize, "Font size must be positive and finite.");
         }
 
-        var family = string.IsNullOrWhiteSpace(fontFamily)
+        var familyName = string.IsNullOrWhiteSpace(fontFamily)
             ? defaultFamily.Value
-            : ResolveNamedFamily(fontFamily);
+            : ResolveNamedFamily(fontFamily.Trim());
 
-        return family.CreateFont(fontSize, FontStyle.Regular);
+        return new Font(familyName, fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
     }
 
-    private FontFamily ResolveNamedFamily(string fontFamily)
+    private string ResolveNamedFamily(string fontFamily)
     {
-        if (!fontCollection.TryGet(fontFamily, out var family))
+        if (!availableFamilies.TryGetValue(fontFamily, out var resolved))
         {
             throw new InvalidOperationException($"Font family '{fontFamily}' was not found in installed system fonts.");
         }
 
-        return family;
+        return resolved;
     }
 
-    private FontFamily ResolveDefaultFamily()
+    private string ResolveDefaultFamily()
     {
         foreach (var candidate in PreferredDefaultFamilies)
         {
-            if (fontCollection.TryGet(candidate, out var preferred))
+            if (availableFamilies.TryGetValue(candidate, out var preferred))
             {
                 return preferred;
             }
         }
 
-        using var enumerator = fontCollection.Families.GetEnumerator();
+        using var enumerator = availableFamilies.Values.GetEnumerator();
         if (!enumerator.MoveNext())
         {
             throw new InvalidOperationException("No system fonts are available.");
         }
 
         return enumerator.Current;
+    }
+
+    private static IReadOnlyList<string> GetInstalledFontFamilyNames()
+    {
+        var families = FontFamily.Families;
+        var names = new List<string>(families.Length);
+        foreach (var family in families)
+        {
+            using (family)
+            {
+                names.Add(family.Name);
+            }
+        }
+
+        return names;
     }
 }

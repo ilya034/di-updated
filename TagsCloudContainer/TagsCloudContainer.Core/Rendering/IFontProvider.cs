@@ -1,4 +1,4 @@
-using SixLabors.Fonts;
+using System.Drawing;
 
 namespace TagsCloudContainer.Core.Rendering;
 

@@ -14,7 +14,7 @@ public class SystemFontProvider_Tests
     [TestCase("   ")]
     public void GetFont_NullOrWhitespaceFamily_ReturnsAvailableSystemFontWithRequestedSize(string? fontFamily)
     {
-        var font = provider.GetFont(fontFamily, 24f);
+        using var font = provider.GetFont(fontFamily, 24f);
 
         font.Should().NotBeNull();
         font.Size.Should().Be(24f);

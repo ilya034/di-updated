@@ -1,7 +1,6 @@
 using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
-using SixLabors.ImageSharp.PixelFormats;
 using TagsCloudContainer.Core.Domain;
 using TagsCloudContainer.Core.Rendering;
 using TagsCloudContainer.Tests.TestHelpers;
@@ -9,47 +8,48 @@ using TagsCloudContainer.Tests.TestHelpers;
 namespace TagsCloudContainer.Tests.Rendering;
 
 [TestFixture]
-public class ImageSharpCloudRenderer_Tests
+public class SystemDrawingCloudRenderer_Tests
 {
     private readonly SystemFontProvider fontProvider = new();
-    private ImageSharpCloudRenderer renderer = null!;
+    private SystemDrawingCloudRenderer renderer = null!;
 
     [SetUp]
     public void SetUp()
     {
-        renderer = new ImageSharpCloudRenderer(fontProvider);
+        renderer = new SystemDrawingCloudRenderer(fontProvider);
     }
 
     [Test]
     public void Render_EmptyItems_ReturnsCanvasFilledWithBackgroundColor()
     {
+        var background = Color.FromArgb(12, 34, 56);
         var settings = new ImageSettings
         {
             Width = 200,
             Height = 120,
             Margin = 10,
-            BackgroundColor = Color.FromArgb(12, 34, 56)
+            BackgroundColor = background
         };
 
         using var image = renderer.Render([], settings, FontSettings.Default);
 
         image.Width.Should().Be(200);
         image.Height.Should().Be(120);
-        var expected = new Rgba32(12, 34, 56, 255);
-        image[0, 0].Should().Be(expected);
-        image[100, 60].Should().Be(expected);
-        image[199, 119].Should().Be(expected);
+        image.GetPixel(0, 0).ToArgb().Should().Be(background.ToArgb());
+        image.GetPixel(100, 60).ToArgb().Should().Be(background.ToArgb());
+        image.GetPixel(199, 119).ToArgb().Should().Be(background.ToArgb());
     }
 
     [Test]
     public void Render_NonEmptyItems_DrawsPixelsDifferingFromBackground()
     {
+        var background = Color.FromArgb(20, 20, 20);
         var settings = new ImageSettings
         {
             Width = 300,
             Height = 150,
             Margin = 10,
-            BackgroundColor = Color.FromArgb(20, 20, 20)
+            BackgroundColor = background
         };
         var items = new[]
         {
@@ -64,18 +64,19 @@ public class ImageSharpCloudRenderer_Tests
 
         image.Width.Should().Be(300);
         image.Height.Should().Be(150);
-        ImageTestHelper.HasNonBackgroundPixels(image, new Rgba32(20, 20, 20, 255)).Should().BeTrue();
+        ImageTestHelper.HasNonBackgroundPixels(image, background).Should().BeTrue();
     }
 
     [Test]
     public void Render_OversizedLayoutBounds_ScalesDownToFitCanvasWithoutThrowing()
     {
+        var background = Color.FromArgb(10, 10, 10);
         var settings = new ImageSettings
         {
             Width = 240,
             Height = 120,
             Margin = 12,
-            BackgroundColor = Color.FromArgb(10, 10, 10)
+            BackgroundColor = background
         };
         var items = new[]
         {
@@ -90,6 +91,6 @@ public class ImageSharpCloudRenderer_Tests
 
         image.Width.Should().Be(240);
         image.Height.Should().Be(120);
-        ImageTestHelper.HasNonBackgroundPixels(image, new Rgba32(10, 10, 10, 255)).Should().BeTrue();
+        ImageTestHelper.HasNonBackgroundPixels(image, background).Should().BeTrue();
     }
 }

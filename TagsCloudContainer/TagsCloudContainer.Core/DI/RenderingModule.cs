@@ -9,6 +9,10 @@ public class RenderingModule : Module
 {
     protected override void Load(ContainerBuilder builder)
     {
+        builder.RegisterType<DrawingColorParser>()
+            .As<IColorParser>()
+            .SingleInstance();
+
         builder.RegisterType<PaletteWordColorizer>()
             .Keyed<IWordColorizer>(CloudSettings.DefaultColorizerName)
             .SingleInstance();
@@ -17,11 +21,11 @@ public class RenderingModule : Module
             .As<IFontProvider>()
             .SingleInstance();
 
-        builder.RegisterType<ImageSharpTextMeasurer>()
+        builder.RegisterType<SystemDrawingTextMeasurer>()
             .As<ITextMeasurer>()
             .SingleInstance();
 
-        builder.RegisterType<ImageSharpCloudRenderer>()
+        builder.RegisterType<SystemDrawingCloudRenderer>()
             .As<ICloudRenderer>()
             .SingleInstance();
 
@@ -38,8 +42,8 @@ public class RenderingModule : Module
             .Keyed<IImageEncoder>(".bmp")
             .SingleInstance();
 
-        builder.RegisterType<WebpImageEncoder>()
-            .Keyed<IImageEncoder>(".webp")
+        builder.RegisterType<GifImageEncoder>()
+            .Keyed<IImageEncoder>(".gif")
             .SingleInstance();
 
         builder.RegisterType<ImageSaver>()

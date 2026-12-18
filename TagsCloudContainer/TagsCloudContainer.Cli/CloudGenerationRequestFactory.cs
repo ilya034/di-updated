@@ -4,16 +4,16 @@ using TagsCloudContainer.Core.Layout;
 
 namespace TagsCloudContainer.Cli;
 
-public class CloudGenerationRequestFactory
+public class CloudGenerationRequestFactory(IColorParser colorParser)
 {
     public IReadOnlyList<CloudGenerationRequest> Create(CliOptions options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(options.OutputPath);
 
-        var backgroundColor = ImageSharpColorParser.Parse(options.BackgroundColor);
+        var backgroundColor = colorParser.Parse(options.BackgroundColor);
         var parsedPalette = (options.Colors ?? [])
             .Where(color => !string.IsNullOrWhiteSpace(color))
-            .Select(ImageSharpColorParser.Parse)
+            .Select(colorParser.Parse)
             .ToArray();
 
         var imageSettings = new ImageSettings

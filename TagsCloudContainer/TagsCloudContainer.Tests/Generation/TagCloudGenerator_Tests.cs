@@ -1,8 +1,6 @@
 using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 using TagsCloudContainer.Core.Analysis;
 using TagsCloudContainer.Core.Coloring;
 using TagsCloudContainer.Core.Domain;
@@ -10,7 +8,6 @@ using TagsCloudContainer.Core.Generation;
 using TagsCloudContainer.Core.Layout;
 using TagsCloudContainer.Core.Rendering;
 using TagsCloudContainer.Tests.TestHelpers;
-using DrawingColor = System.Drawing.Color;
 
 namespace TagsCloudContainer.Tests.Generation;
 
@@ -28,9 +25,9 @@ public class TagCloudGenerator_Tests : TempDirectoryFixture
         generator = new TagCloudGenerator(
             TestIndex.From<ICloudLayoutAlgorithm>((CloudSettings.DefaultAlgorithmName, circularAlgorithm)),
             new LinearFontSizeCalculator(),
-            new ImageSharpTextMeasurer(fontProvider),
+            new SystemDrawingTextMeasurer(fontProvider),
             TestIndex.From<IWordColorizer>((CloudSettings.DefaultColorizerName, new PaletteWordColorizer())),
-            new ImageSharpCloudRenderer(fontProvider),
+            new SystemDrawingCloudRenderer(fontProvider),
             new ImageSaver(TestIndex.From<IImageEncoder>((".png", new PngImageEncoder()))));
     }
 
@@ -45,7 +42,7 @@ public class TagCloudGenerator_Tests : TempDirectoryFixture
     [Test]
     public void BuildLayout_UnsortedWords_OrdersByFrequencyAssignsMonotonicFontSizesColorsAndNonOverlappingBounds()
     {
-        var palette = new[] { DrawingColor.FromArgb(255, 0, 0), DrawingColor.FromArgb(0, 255, 0) };
+        var palette = new[] { Color.FromArgb(255, 0, 0), Color.FromArgb(0, 255, 0) };
         var settings = CloudSettings.Default with
         {
             Font = new FontSettings { MinFontSize = 16f, MaxFontSize = 48f },
@@ -99,11 +96,11 @@ public class TagCloudGenerator_Tests : TempDirectoryFixture
 
         var firstSettings = CloudSettings.Default with
         {
-            Spiral = new ArchimedeanSpiralSettings { Center = new System.Drawing.Point(0, 0), SpiralStep = 0.5, AngleStep = 0.05 }
+            Spiral = new ArchimedeanSpiralSettings { Center = new Point(0, 0), SpiralStep = 0.5, AngleStep = 0.05 }
         };
         var secondSettings = CloudSettings.Default with
         {
-            Spiral = new ArchimedeanSpiralSettings { Center = new System.Drawing.Point(200, -100), SpiralStep = 4.0, AngleStep = 0.4 }
+            Spiral = new ArchimedeanSpiralSettings { Center = new Point(200, -100), SpiralStep = 4.0, AngleStep = 0.4 }
         };
 
         var firstLayout = generator.BuildLayout(words, firstSettings);
@@ -132,7 +129,7 @@ public class TagCloudGenerator_Tests : TempDirectoryFixture
         generator.Generate(words, request);
 
         File.Exists(outputPath).Should().BeTrue();
-        using var image = Image.Load<Rgba32>(outputPath);
+        using var image = new Bitmap(outputPath);
         image.Width.Should().Be(400);
         image.Height.Should().Be(250);
     }

@@ -1,35 +1,33 @@
-using SixLabors.Fonts;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Drawing.Processing;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Drawing.Text;
 using TagsCloudContainer.Core.Domain;
 using TagsCloudContainer.Core.Layout;
-using DrawingColor = System.Drawing.Color;
-using ImageSharpColor = SixLabors.ImageSharp.Color;
-using ImageSharpPointF = SixLabors.ImageSharp.PointF;
 
 namespace TagsCloudContainer.Core.Rendering;
 
-public class ImageSharpCloudRenderer(IFontProvider fontProvider) : ICloudRenderer
+public class SystemDrawingCloudRenderer(IFontProvider fontProvider) : ICloudRenderer
 {
-    public Image<Rgba32> Render(
+    public Bitmap Render(
         IReadOnlyList<TagLayoutItem> items,
         ImageSettings imageSettings,
         FontSettings fontSettings)
     {
         ValidateImageSettings(imageSettings);
 
-        var image = new Image<Rgba32>(imageSettings.Width, imageSettings.Height);
+        var bitmap = new Bitmap(imageSettings.Width, imageSettings.Height, PixelFormat.Format32bppArgb);
 
         try
         {
-            var background = ToImageSharpColor(imageSettings.BackgroundColor);
-            image.Mutate(ctx => ctx.Fill(background));
+            using var graphics = Graphics.FromImage(bitmap);
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            graphics.Clear(imageSettings.BackgroundColor);
 
             if (items.Count == 0)
             {
-                return image;
+                return bitmap;
             }
 
             var boundingBox = CloudGeometry.GetBoundingBox(items.Select(item => item.Bounds).ToArray());
@@ -43,32 +41,29 @@ public class ImageSharpCloudRenderer(IFontProvider fontProvider) : ICloudRendere
             var offsetX = (imageSettings.Width - boundingBox.Width * scale) / 2f - boundingBox.Left * scale;
             var offsetY = (imageSettings.Height - boundingBox.Height * scale) / 2f - boundingBox.Top * scale;
 
-            image.Mutate(ctx =>
+            using var format = new StringFormat(StringFormat.GenericTypographic)
             {
-                foreach (var item in items)
-                {
-                    var scaledFontSize = Math.Max(1f, item.FontSize * scale);
-                    var font = fontProvider.GetFont(fontSettings.FontFamily, scaledFontSize);
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center
+            };
 
-                    var centerX = (item.Bounds.Left + item.Bounds.Width / 2f) * scale + offsetX;
-                    var centerY = (item.Bounds.Top + item.Bounds.Height / 2f) * scale + offsetY;
+            foreach (var item in items)
+            {
+                var scaledFontSize = Math.Max(1f, item.FontSize * scale);
+                using var font = fontProvider.GetFont(fontSettings.FontFamily, scaledFontSize);
+                using var brush = new SolidBrush(item.Color);
 
-                    var textOptions = new RichTextOptions(font)
-                    {
-                        Origin = new ImageSharpPointF(centerX, centerY),
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
+                var centerX = (item.Bounds.Left + item.Bounds.Width / 2f) * scale + offsetX;
+                var centerY = (item.Bounds.Top + item.Bounds.Height / 2f) * scale + offsetY;
 
-                    ctx.DrawText(textOptions, item.Word.Value, ToImageSharpColor(item.Color));
-                }
-            });
+                graphics.DrawString(item.Word.Value, font, brush, centerX, centerY, format);
+            }
 
-            return image;
+            return bitmap;
         }
         catch
         {
-            image.Dispose();
+            bitmap.Dispose();
             throw;
         }
     }
@@ -86,10 +81,5 @@ public class ImageSharpCloudRenderer(IFontProvider fontProvider) : ICloudRendere
                 imageSettings.Margin,
                 "Image margin must be less than half of both image width and height.");
         }
-    }
-
-    private static ImageSharpColor ToImageSharpColor(DrawingColor color)
-    {
-        return ImageSharpColor.FromRgba(color.R, color.G, color.B, color.A);
     }
 }

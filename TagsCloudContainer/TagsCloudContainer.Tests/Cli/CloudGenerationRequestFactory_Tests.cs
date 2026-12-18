@@ -2,6 +2,7 @@ using System.Drawing;
 using FluentAssertions;
 using NUnit.Framework;
 using TagsCloudContainer.Cli;
+using TagsCloudContainer.Core.Coloring;
 using TagsCloudContainer.Core.Domain;
 
 namespace TagsCloudContainer.Tests.Cli;
@@ -9,7 +10,7 @@ namespace TagsCloudContainer.Tests.Cli;
 [TestFixture]
 public class CloudGenerationRequestFactory_Tests
 {
-    private readonly CloudGenerationRequestFactory factory = new();
+    private readonly CloudGenerationRequestFactory factory = new(new DrawingColorParser());
 
     [Test]
     public void Create_SingleConfiguration_MapsAllOptionsAndPreservesOutputPath()
