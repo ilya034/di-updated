@@ -4,9 +4,9 @@
 
 Из корня:
 
-```bash
-dotnet run --project TagsCloudContainer/TagsCloudContainer.Cli -- \
-  -i TagsCloudContainer/TagsCloudContainer.Cli/samples/words.txt \
+```powershell
+dotnet run --project TagsCloudContainer\TagsCloudContainer.Cli -- `
+  -i TagsCloudContainer\TagsCloudContainer.Cli\samples\words.txt `
   -o cloud.png
 ```
 
@@ -14,24 +14,24 @@ dotnet run --project TagsCloudContainer/TagsCloudContainer.Cli -- \
 
 Свой размер, фон, палитра и шрифт:
 
-```bash
-dotnet run --project TagsCloudContainer/TagsCloudContainer.Cli -- \
-  -i TagsCloudContainer/TagsCloudContainer.Cli/samples/words.txt \
-  -o cloud.png \
-  --width 1600 --height 900 \
-  --bg "#181820" \
-  --colors "#ff6b6b,#ffd43b,#51cf66,#339af0" \
-  --font "DejaVu Sans" \
+```powershell
+dotnet run --project TagsCloudContainer\TagsCloudContainer.Cli -- `
+  -i TagsCloudContainer\TagsCloudContainer.Cli\samples\words.txt `
+  -o cloud.png `
+  --width 1600 --height 900 `
+  --bg "#181820" `
+  --colors "#ff6b6b,#ffd43b,#51cf66,#339af0" `
+  --font "Segoe UI" `
   --min-font 16 --max-font 80
 ```
 
 Генерация нескольких вариантов за один запуск (сохранятся как `cloud_1.png`, `cloud_2.png`, ...):
 
-```bash
-dotnet run --project TagsCloudContainer/TagsCloudContainer.Cli -- \
-  -i TagsCloudContainer/TagsCloudContainer.Cli/samples/words.txt \
-  -o cloud.png \
-  --spiral-steps 0.5,1.5 \
+```powershell
+dotnet run --project TagsCloudContainer\TagsCloudContainer.Cli -- `
+  -i TagsCloudContainer\TagsCloudContainer.Cli\samples\words.txt `
+  -o cloud.png `
+  --spiral-steps 0.5,1.5 `
   --angle-steps 0.05,0.1
 ```
 
@@ -39,8 +39,8 @@ dotnet run --project TagsCloudContainer/TagsCloudContainer.Cli -- \
 
 Справка:
 
-```bash
-dotnet run --project TagsCloudContainer/TagsCloudContainer.Cli -- --help
+```powershell
+dotnet run --project TagsCloudContainer\TagsCloudContainer.Cli -- --help
 ```
 
 | Параметр | Обязательный | По умолчанию | Описание |
