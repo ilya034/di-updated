@@ -1,3 +1,4 @@
+using TagsCloudContainer.Core.Common;
 using TagsCloudContainer.Core.Layout;
 
 namespace TagsCloudContainer.Cli;
@@ -8,8 +9,8 @@ public class CircularLayoutSettingsProvider : ILayoutSettingsProvider
 
     public IEnumerable<ILayoutAlgorithmSettings> CreateSettings(CliOptions options)
     {
-        var spiralSteps = NonEmptyOrDefault(options.SpiralSteps ?? [], ArchimedeanSpiralSettings.Default.SpiralStep);
-        var angleSteps = NonEmptyOrDefault(options.AngleSteps ?? [], ArchimedeanSpiralSettings.Default.AngleStep);
+        var spiralSteps = options.SpiralSteps.NonEmptyOrDefault(ArchimedeanSpiralSettings.Default.SpiralStep);
+        var angleSteps = options.AngleSteps.NonEmptyOrDefault(ArchimedeanSpiralSettings.Default.AngleStep);
 
         return
             from spiralStep in spiralSteps
@@ -22,11 +23,5 @@ public class CircularLayoutSettingsProvider : ILayoutSettingsProvider
                     AngleStep = angleStep
                 }
             };
-    }
-
-    private static T[] NonEmptyOrDefault<T>(IEnumerable<T> values, T defaultValue)
-    {
-        var items = values.ToArray();
-        return items.Length > 0 ? items : [defaultValue];
     }
 }

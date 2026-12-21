@@ -36,9 +36,10 @@ public class CloudGenerationRequestFactory(
             WordPadding = options.WordPadding
         };
 
-        var algorithms = NonEmptyOrDefault(
-            (options.Algorithms ?? []).Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name.Trim()),
-            CircularLayoutSettingsProvider.AlgorithmName);
+        var algorithms = (options.Algorithms ?? [])
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name.Trim())
+            .NonEmptyOrDefault(CircularLayoutSettingsProvider.AlgorithmName);
         var colorizerName = string.IsNullOrWhiteSpace(options.ColorizerName)
             ? CloudSettings.Default.ColorizerName
             : options.ColorizerName.Trim();
@@ -62,12 +63,6 @@ public class CloudGenerationRequestFactory(
         return combinations
             .Select((settings, index) => new CloudGenerationRequest(BuildIndexedPath(options.OutputPath, index + 1), settings))
             .ToArray();
-    }
-
-    private static T[] NonEmptyOrDefault<T>(IEnumerable<T> values, T defaultValue)
-    {
-        var items = values.ToArray();
-        return items.Length > 0 ? items : [defaultValue];
     }
 
     private static string BuildIndexedPath(string basePath, int index)
